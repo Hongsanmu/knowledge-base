@@ -25,26 +25,6 @@ html.dark {
   --color-fd-ring: var(--kb-primary);
 }
 
-/* 中文长文阅读优化 */
-article.nd-prose {
-  font-family: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
-  font-size: 0.75rem;
-
-  p {
-    line-height: 1.85;
-    margin-block: 1.25em;
-    letter-spacing: 0.01em;
-  }
-
-  h2 {
-    margin-top: 2.5em;
-  }
-
-  h3 {
-    margin-top: 2em;
-  }
-}
-
 .bookmark-card.microlink_card {
   --microlink-max-width: 100%;
   --microlink-background-color: color-mix(in oklab, var(--color-fd-muted) 64%, transparent);

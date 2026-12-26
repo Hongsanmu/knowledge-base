@@ -4,7 +4,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "fumadocs-ui/components/ui/button";
 import { cn } from "@/lib/cn";
 
 type PDFViewerToolbarProps = {
