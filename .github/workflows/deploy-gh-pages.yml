@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Type check
+        run: npm run types:check
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
