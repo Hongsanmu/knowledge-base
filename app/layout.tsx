@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { RootProvider } from "fumadocs-ui/provider/next";
-import SearchDialog from "@/components/search";
+import SearchDialog from "@/components/search-dialog";
 import { siteConfig } from "@/config/site";
 
 import "./global.css";
