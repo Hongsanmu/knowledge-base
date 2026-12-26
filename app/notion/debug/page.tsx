@@ -1,4 +1,4 @@
-import { getNotionDebugInfo } from "@/lib/notion";
+import { getNotionDebugInfo } from "@/lib/notion/service";
 
 function Row({
   label,

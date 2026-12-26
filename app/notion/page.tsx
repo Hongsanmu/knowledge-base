@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { getNotionSite, getNotionSiteError, hasNotionConfig } from "@/lib/notion";
+import { getNotionSiteState } from "@/lib/notion/service";
 
 export default async function NotionHomePage() {
-  const site = await getNotionSite();
-  const configured = hasNotionConfig();
-  const siteError = getNotionSiteError();
+  const state = await getNotionSiteState();
+  const { site } = state;
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-10">
@@ -17,14 +16,14 @@ export default async function NotionHomePage() {
           从指定的 Notion 主页面读取知识库目录。每个数据库页面对应一个知识库，每个知识库下的数据库条目对应最终内容页。
         </p>
       </div>
-      {!configured ? (
+      {state.status === "unconfigured" ? (
         <div className="rounded-2xl border border-fd-border bg-fd-card p-5 text-sm leading-7 text-fd-muted-foreground">
           当前还没有配置 `NOTION_PAGE_ID`。配置环境变量后，`/notion` 会自动读取 Notion 主页面并生成知识库路由。
         </div>
       ) : null}
-      {configured && siteError ? (
+      {state.status === "error" ? (
         <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm leading-7 text-amber-900">
-          {siteError}
+          {state.message}
         </div>
       ) : null}
       <div className="grid gap-4 md:grid-cols-2">
@@ -46,7 +45,7 @@ export default async function NotionHomePage() {
           </Link>
         ))}
       </div>
-      {configured && !siteError && site.knowledgeBases.length === 0 ? (
+      {state.status === "ready" && site.knowledgeBases.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-fd-border p-5 text-sm text-fd-muted-foreground">
           已连接到 Notion，但当前主页面下没有解析出知识库页面，请确认主页面第一级内容只包含一个数据库，并且二级页面都设置了 `slug` 属性。
         </div>

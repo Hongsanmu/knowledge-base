@@ -3,8 +3,8 @@ import type {
   BulletedListItemBlockObjectResponse,
   NumberedListItemBlockObjectResponse,
   RichTextItemResponse,
-} from "@notionhq/client/build/src/api-endpoints";
-import type { NotionBlock } from "@/lib/notion";
+} from "@notionhq/client";
+import type { NotionBlock } from "@/lib/notion/types";
 
 function isSafeHref(href: string) {
   try {
@@ -53,7 +53,7 @@ function RichText({ items }: { items: RichTextItemResponse[] }) {
   );
 }
 
-function Paragraph({ block }: { block: BlockObjectResponse }) {
+function NotionBlockView({ block }: { block: BlockObjectResponse }) {
   switch (block.type) {
     case "paragraph":
       return block.paragraph.rich_text.length ? (
@@ -174,7 +174,7 @@ function ListGroup({
   return (
     <Tag className="space-y-2">
       {items.map((block) => (
-        <Paragraph key={block.id} block={block} />
+        <NotionBlockView key={block.id} block={block} />
       ))}
     </Tag>
   );
@@ -205,7 +205,7 @@ export function NotionPageRenderer({ blocks }: { blocks: NotionBlock[] }) {
       continue;
     }
 
-    const rendered = <Paragraph key={block.id} block={block} />;
+    const rendered = <NotionBlockView key={block.id} block={block} />;
     if (rendered) content.push(rendered);
   }
 

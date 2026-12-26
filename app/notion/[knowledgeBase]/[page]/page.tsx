@@ -3,12 +3,10 @@ import type { Metadata } from "next";
 import { NotionPageRenderer } from "@/components/notion-renderer";
 import {
   getNotionArticle,
-  getNotionSite,
-  getNotionSiteError,
-  hasNotionConfig,
+  getNotionSiteState,
   notionPlaceholderKnowledgeBaseSlug,
   notionPlaceholderPageSlug,
-} from "@/lib/notion";
+} from "@/lib/notion/service";
 
 export const dynamicParams = false;
 
@@ -16,9 +14,8 @@ export default async function NotionArticlePage(
   props: PageProps<"/notion/[knowledgeBase]/[page]">,
 ) {
   const params = await props.params;
-  await getNotionSite();
-  const siteError = getNotionSiteError();
-  if (!hasNotionConfig()) {
+  const state = await getNotionSiteState();
+  if (state.status === "unconfigured") {
     return (
       <main className="mx-auto w-full max-w-5xl px-6 py-10">
         <div className="rounded-2xl border border-fd-border bg-fd-card p-5 text-sm leading-7 text-fd-muted-foreground">
@@ -28,11 +25,11 @@ export default async function NotionArticlePage(
       </main>
     );
   }
-  if (siteError) {
+  if (state.status === "error") {
     return (
       <main className="mx-auto w-full max-w-5xl px-6 py-10">
         <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm leading-7 text-amber-900">
-          {siteError}
+          {state.message}
         </div>
       </main>
     );
@@ -63,7 +60,7 @@ export default async function NotionArticlePage(
 }
 
 export async function generateStaticParams() {
-  const site = await getNotionSite();
+  const { site } = await getNotionSiteState();
   const params = site.knowledgeBases.flatMap((knowledgeBase) =>
     knowledgeBase.articlePages.map((page) => ({
       knowledgeBase: knowledgeBase.slug,
@@ -87,10 +84,9 @@ export async function generateMetadata(
   props: PageProps<"/notion/[knowledgeBase]/[page]">,
 ): Promise<Metadata> {
   const params = await props.params;
-  await getNotionSite();
-  const siteError = getNotionSiteError();
+  const state = await getNotionSiteState();
   if (
-    !hasNotionConfig() ||
+    state.status === "unconfigured" ||
     (params.knowledgeBase === notionPlaceholderKnowledgeBaseSlug &&
       params.page === notionPlaceholderPageSlug)
   ) {
@@ -99,10 +95,10 @@ export async function generateMetadata(
       description: "等待配置 NOTION_PAGE_ID 以生成最终页面。",
     };
   }
-  if (siteError) {
+  if (state.status === "error") {
     return {
       title: "Notion Page",
-      description: siteError,
+      description: state.message,
     };
   }
 

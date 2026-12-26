@@ -3,11 +3,9 @@ import type { Metadata } from "next";
 import { NotionPageRenderer } from "@/components/notion-renderer";
 import {
   getNotionKnowledgeBase,
-  getNotionSite,
-  getNotionSiteError,
-  hasNotionConfig,
+  getNotionSiteState,
   notionPlaceholderKnowledgeBaseSlug,
-} from "@/lib/notion";
+} from "@/lib/notion/service";
 
 export const dynamicParams = false;
 
@@ -15,9 +13,8 @@ export default async function NotionKnowledgeBasePage(
   props: PageProps<"/notion/[knowledgeBase]">,
 ) {
   const params = await props.params;
-  await getNotionSite();
-  const siteError = getNotionSiteError();
-  if (!hasNotionConfig()) {
+  const state = await getNotionSiteState();
+  if (state.status === "unconfigured") {
     return (
       <main className="mx-auto w-full max-w-5xl px-6 py-10">
         <div className="rounded-2xl border border-fd-border bg-fd-card p-5 text-sm leading-7 text-fd-muted-foreground">
@@ -27,11 +24,11 @@ export default async function NotionKnowledgeBasePage(
       </main>
     );
   }
-  if (siteError) {
+  if (state.status === "error") {
     return (
       <main className="mx-auto w-full max-w-5xl px-6 py-10">
         <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm leading-7 text-amber-900">
-          {siteError}
+          {state.message}
         </div>
       </main>
     );
@@ -64,7 +61,7 @@ export default async function NotionKnowledgeBasePage(
 }
 
 export async function generateStaticParams() {
-  const site = await getNotionSite();
+  const { site } = await getNotionSiteState();
   if (site.knowledgeBases.length === 0) {
     return [{ knowledgeBase: notionPlaceholderKnowledgeBaseSlug }];
   }
@@ -78,18 +75,20 @@ export async function generateMetadata(
   props: PageProps<"/notion/[knowledgeBase]">,
 ): Promise<Metadata> {
   const params = await props.params;
-  await getNotionSite();
-  const siteError = getNotionSiteError();
-  if (!hasNotionConfig() || params.knowledgeBase === notionPlaceholderKnowledgeBaseSlug) {
+  const state = await getNotionSiteState();
+  if (
+    state.status === "unconfigured" ||
+    params.knowledgeBase === notionPlaceholderKnowledgeBaseSlug
+  ) {
     return {
       title: "Notion",
       description: "等待配置 NOTION_PAGE_ID 以生成知识库页面。",
     };
   }
-  if (siteError) {
+  if (state.status === "error") {
     return {
       title: "Notion",
-      description: siteError,
+      description: state.message,
     };
   }
 
