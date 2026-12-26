@@ -6,6 +6,7 @@ import { siteConfig } from "@/config/site";
 import "./global.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: { template: siteConfig.titleTemplate, default: siteConfig.name },
   description: siteConfig.description,
   icons: {

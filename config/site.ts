@@ -17,6 +17,7 @@ const giscusConfig: GiscusConfig = {
 };
 
 export const siteConfig = {
+  url: "https://note.hongsanmu.top",
   name: "Atlas Knowledge Base",
   titleTemplate: "%s | Atlas Knowledge Base",
   description: "把团队知识整理成清晰、可搜索、可持续维护的网站",

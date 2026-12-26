@@ -6,6 +6,7 @@ import { source } from "@/lib/source";
 
 export default function HomePage() {
   const knowledgeBaseCards = getKnowledgeBaseCards();
+  const primaryKnowledgeBase = knowledgeBaseCards[0];
   const pages = source.getPages().slice(0, 5);
 
   return (
@@ -24,7 +25,7 @@ export default function HomePage() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link
-              href="/docs/team"
+              href={primaryKnowledgeBase.href}
               className="inline-flex h-11 items-center justify-center rounded-md bg-fd-primary px-5 text-sm font-medium text-fd-primary-foreground shadow-sm transition hover:bg-fd-primary/80"
             >
               打开知识库
@@ -50,7 +51,7 @@ export default function HomePage() {
             </p>
           </div>
           <Link
-            href="/docs/team"
+            href={primaryKnowledgeBase.href}
             className="text-sm font-medium text-fd-primary hover:text-fd-primary/80"
           >
             查看全部

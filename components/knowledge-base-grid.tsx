@@ -1,5 +1,3 @@
-'use client';
-
 import { BookOpen, Boxes, Clock3, Code2, Database, LibraryBig } from 'lucide-react';
 import { Card, Cards } from 'fumadocs-ui/components/card';
 import type { KnowledgeBaseCardData } from '@/lib/knowledge-bases';
@@ -7,7 +5,6 @@ import type { KnowledgeBaseCardData } from '@/lib/knowledge-bases';
 const iconMap = {
   BookOpen,
   Boxes,
-  Clock3,
   Code2,
   Database,
   LibraryBig,
@@ -25,7 +22,7 @@ export function KnowledgeBaseGrid({ items }: { items: KnowledgeBaseCardData[] })
 
       <Cards className="mt-6 grid-cols-1 md:grid-cols-2">
         {items.map((item) => (
-          <KnowledgeBaseCard key={item.slug} item={item} />
+          <KnowledgeBaseCard key={item.root} item={item} />
         ))}
       </Cards>
     </section>
@@ -46,7 +43,7 @@ function KnowledgeBaseCard({ item }: { item: KnowledgeBaseCardData }) {
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-md border bg-fd-muted px-2 py-1 text-xs">
           <Clock3 className="size-3.5" />
-          {item.updatedLabel}
+          {item.documentCount > 0 ? `${item.documentCount} 篇文档` : "等待内容"}
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-md border bg-fd-muted px-2 py-1 text-xs">
           <span className="size-2 rounded-full" style={{ backgroundColor: item.theme.primary }} />

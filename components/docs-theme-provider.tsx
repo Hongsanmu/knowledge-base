@@ -3,14 +3,12 @@
 import { usePathname } from 'next/navigation';
 import type { CSSProperties, ReactNode } from 'react';
 import { useTheme } from 'fumadocs-ui/provider/base';
-import { getKnowledgeBaseThemeByRoot } from '@/config/knowledge-bases';
+import { getKnowledgeBaseThemeForPathname } from '@/config/knowledge-bases';
 
 export function DocsThemeProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { resolvedTheme } = useTheme();
-  const segments = pathname.split('/');
-  const docsRoot = segments[2];
-  const theme = getKnowledgeBaseThemeByRoot(docsRoot);
+  const theme = getKnowledgeBaseThemeForPathname(pathname);
   const style = {
     '--kb-primary': theme.primary,
     '--kb-primary-foreground': '#ffffff',

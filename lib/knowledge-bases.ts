@@ -1,35 +1,25 @@
 import { source } from "@/lib/source";
-import { knowledgeBases } from "@/config/knowledge-bases";
-import type { KnowledgeBaseConfig } from "@/config/knowledge-bases";
-
-export type {
+import {
+  defaultKnowledgeBaseTheme,
+  getKnowledgeBaseHref,
+  knowledgeBases,
+} from "@/config/knowledge-bases";
+import type {
   KnowledgeBaseConfig,
   KnowledgeBaseTheme,
 } from "@/config/knowledge-bases";
 
-export type KnowledgeBaseCardData = KnowledgeBaseConfig & {
+export type KnowledgeBaseCardData = Omit<KnowledgeBaseConfig, "theme"> & {
+  theme: KnowledgeBaseTheme;
+  href: string;
   documentCount: number;
   preview: string;
-  updatedLabel: string;
 };
-
-export function getKnowledgeBase(slug: string) {
-  return knowledgeBases.find((base) => base.slug === slug);
-}
-
-export function getKnowledgeBaseForSlugs(slugs: string[]) {
-  const docsRoot = slugs[0];
-  const matchedBase = knowledgeBases.find((base) => base.docsRoot === docsRoot);
-
-  return matchedBase ?? knowledgeBases[0];
-}
 
 export function getKnowledgeBasePages(base: KnowledgeBaseConfig) {
   return source
     .getPages()
-    .filter((page) => {
-      return page.slugs[0] === base.docsRoot;
-    })
+    .filter((page) => page.slugs[0] === base.root)
     .sort((a, b) => {
       const depth = a.slugs.length - b.slugs.length;
       if (depth !== 0) return depth;
@@ -51,10 +41,10 @@ export function getKnowledgeBaseCards(): KnowledgeBaseCardData[] {
 
       return {
         ...base,
+        theme: base.theme ?? defaultKnowledgeBaseTheme,
+        href: getKnowledgeBaseHref(base),
         documentCount: pages.length,
         preview,
-        updatedLabel: pages.length > 0 ? `${pages.length} 篇文档` : "等待内容",
       };
-    })
-    .sort((a, b) => a.sort - b.sort);
+    });
 }
